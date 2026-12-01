@@ -1,0 +1,35 @@
+/* TETHER SNAP — dark arcade cabinet shell: fixed 16:10 stage, no scrollbars. */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #04060c; }
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+}
+.cabinet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+}
+canvas {
+  display: block;
+  width: 1152px;
+  height: 720px;
+  max-width: 96vw;
+  max-height: calc(96vh - 48px);
+  background: #0b1020;
+  border: 2px solid #2b3958;
+  border-radius: 6px;
+  image-rendering: auto;
+}
+.hint {
+  margin: 0;
+  color: #9bb0d4;
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}

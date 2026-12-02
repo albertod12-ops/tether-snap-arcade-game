@@ -66,6 +66,15 @@ export const BOSS_TUNING = {
 };
 
 export const WAVE_TUNING = {
+  // Onboarding ramp (v3): wave 1-2 are gentler so a player/bot can actually
+  // reach the Wave 5 boss; wave 4 is denser than v2 for the cover frame.
+  // Chasers per wave: W1 5, W2 7, W3 9, W4 13, W5+ 4 + 2*wave (v2 formula).
+  earlyChasers: [5, 7, 9, 13],
+  // Chaser speed per wave: W1 50, W2 55, W3 62, W4 70, W5+ 58 + 3*wave cap 135.
+  earlyChaserSpeed: [50, 55, 62, 70],
+  // Spawn drip per wave (ms): W1 950, W2 820, W3 700, W4 620, W5+ floor 400.
+  earlySpawnMs: [950, 820, 700, 620],
+  spawnFloorMs: 400,
   baseChasers: 4,
   chasersPerWave: 2,
   dasherFromWave: 3,

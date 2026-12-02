@@ -4,9 +4,13 @@ import { edgeSpawnPoint, spawnEnemy } from './enemies.js';
 import { createBoss } from './boss.js';
 
 // What a wave holds: chasers always, dashers from wave 3, hunters on surges, splitters from 6.
+// v3: early waves use a fixed ramp table (W1 5, W2 7, W3 9, W4 13 chasers) so
+// wave 1-2 breathe while wave 4 is denser than v2; wave 5+ keeps v2's formula.
 export function buildWaveSchedule(wave) {
   const surge = wave % WAVE_TUNING.surgeEvery === 0;
-  const chasers = WAVE_TUNING.baseChasers + wave * WAVE_TUNING.chasersPerWave;
+  const chasers = wave <= 4
+    ? WAVE_TUNING.earlyChasers[wave - 1]
+    : WAVE_TUNING.baseChasers + wave * WAVE_TUNING.chasersPerWave;
   const dashers = wave >= WAVE_TUNING.dasherFromWave ? 1 + Math.floor((wave - 3) / WAVE_TUNING.dasherEveryWave) : 0;
   const splitters = wave >= WAVE_TUNING.splitterFromWave ? Math.floor((wave - WAVE_TUNING.splitterFromWave) / 2) + 1 : 0;
   const hunters = surge ? 2 : wave >= WAVE_TUNING.hunterFromWave ? 1 : 0;
@@ -52,11 +56,22 @@ export function spawnWaveFormation(state) {
 }
 
 // Drip-feed the queue; a wave is clear when the queue and the field are both empty.
+// v3: spawn interval and maxAlive ramp with the wave (W1 950ms/max 8, W4
+// 620ms/max 17, W5+ floor 400ms/max 18) instead of flat 650ms/18.
+export function spawnIntervalForWave(wave) {
+  if (wave <= 4) return WAVE_TUNING.earlySpawnMs[wave - 1];
+  return Math.max(WAVE_TUNING.spawnFloorMs, 620 - (wave - 4) * 20);
+}
+
+export function maxAliveForWave(wave) {
+  return Math.min(WAVE_TUNING.maxAlive, 5 + wave * 3);
+}
+
 export function advanceWaveSpawning(state, dtMs) {
   if (state.spawnQueue.length === 0) return;
   state.spawnTimerMs += dtMs;
   const alive = state.enemies.length + state.minis.length;
-  if (state.spawnTimerMs >= 650 && alive < WAVE_TUNING.maxAlive) {
+  if (state.spawnTimerMs >= spawnIntervalForWave(state.wave) && alive < maxAliveForWave(state.wave)) {
     state.spawnTimerMs = 0;
     const type = state.spawnQueue.shift();
     const p = edgeSpawnPoint(state);

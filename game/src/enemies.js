@@ -3,7 +3,14 @@ import { ARENA_CONFIG, WAVE_TUNING } from './config.js';
 
 export function makeEnemy(type, x, y, wave) {
   const base = { type, x, y, vx: 0, vy: 0, angle: 0, state: 'chase', stateT: 0, lockX: 0, lockY: 0, grazeAtMs: 0, warned: false };
-  if (type === 'chaser') return { ...base, r: 30, speed: Math.min(WAVE_TUNING.chaserSpeed + wave * WAVE_TUNING.chaserSpeedPerWave, WAVE_TUNING.chaserSpeedCap) };
+  if (type === 'chaser') {
+    // v3 onboarding ramp: waves 1-4 use the gentler early speeds; wave 5+
+    // keeps the v2 formula so the late game is untouched.
+    const speed = wave <= 4
+      ? WAVE_TUNING.earlyChaserSpeed[wave - 1]
+      : Math.min(WAVE_TUNING.chaserSpeed + wave * WAVE_TUNING.chaserSpeedPerWave, WAVE_TUNING.chaserSpeedCap);
+    return { ...base, r: 30, speed };
+  }
   if (type === 'dasher') return { ...base, r: 30, speed: 60 };
   if (type === 'splitter') return { ...base, r: 32, speed: WAVE_TUNING.splitterSpeed };
   if (type === 'hunter') return { ...base, r: 28, speed: WAVE_TUNING.hunterSpeed + wave * WAVE_TUNING.hunterSpeedPerWave };

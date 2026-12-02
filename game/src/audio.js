@@ -2,6 +2,7 @@
 export function createArcadeSynth() {
   let ctx = null;
   let master = null;
+  let muted = false;
 
   function ensureContext() {
     if (ctx !== null) return ctx;
@@ -24,6 +25,7 @@ export function createArcadeSynth() {
   }
 
   function tone(freq, durMs, type, vol, slideTo) {
+    if (muted) return;
     const c = ensureContext();
     if (c === null || master === null) return;
     const t0 = c.currentTime;
@@ -41,6 +43,7 @@ export function createArcadeSynth() {
   }
 
   function noiseBurst(durMs, vol, lowpassHz) {
+    if (muted) return;
     const c = ensureContext();
     if (c === null || master === null) return;
     const len = Math.max(1, Math.floor((c.sampleRate * durMs) / 1000));
@@ -62,6 +65,13 @@ export function createArcadeSynth() {
 
   return {
     unlock,
+    setMuted(m) {
+      muted = !!m;
+      if (master !== null) master.gain.value = muted ? 0 : 0.22;
+    },
+    isMuted() {
+      return muted;
+    },
     // Snap pitch climbs with the combo so a 4-cut sounds bigger than a 1-cut.
     snap(cuts) {
       unlock();

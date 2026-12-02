@@ -6,6 +6,8 @@ export function createInputController(canvas) {
     snapQueued: false,
     restartQueued: false,
     startQueued: false,
+    muteQueued: false,
+    pauseQueued: false,
     anyKeyQueued: false,
   };
 
@@ -21,6 +23,8 @@ export function createInputController(canvas) {
     controller.anyKeyQueued = true;
     if (event.code === 'Space') controller.snapQueued = true;
     if (event.code === 'KeyR') controller.restartQueued = true;
+    if (event.code === 'KeyM') controller.muteQueued = true;
+    if (event.code === 'KeyP') controller.pauseQueued = true;
     if (event.code === 'Enter' || event.code === 'Space') controller.startQueued = true;
   }
 
@@ -69,6 +73,18 @@ export function createInputController(canvas) {
   controller.consumeRestart = function consumeRestart() {
     const q = controller.restartQueued;
     controller.restartQueued = false;
+    return q;
+  };
+
+  controller.consumeMute = function consumeMute() {
+    const q = controller.muteQueued;
+    controller.muteQueued = false;
+    return q;
+  };
+
+  controller.consumePause = function consumePause() {
+    const q = controller.pauseQueued;
+    controller.pauseQueued = false;
     return q;
   };
 

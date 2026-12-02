@@ -3,16 +3,20 @@ import { ARENA_CONFIG, WAVE_TUNING } from './config.js';
 
 export function makeEnemy(type, x, y, wave) {
   const base = { type, x, y, vx: 0, vy: 0, angle: 0, state: 'chase', stateT: 0, lockX: 0, lockY: 0, grazeAtMs: 0, warned: false };
-  if (type === 'chaser') return { ...base, r: 20, speed: Math.min(WAVE_TUNING.chaserSpeed + wave * WAVE_TUNING.chaserSpeedPerWave, WAVE_TUNING.chaserSpeedCap) };
-  if (type === 'dasher') return { ...base, r: 19, speed: 60 };
-  if (type === 'splitter') return { ...base, r: 22, speed: WAVE_TUNING.splitterSpeed };
-  if (type === 'hunter') return { ...base, r: 17, speed: WAVE_TUNING.hunterSpeed + wave * WAVE_TUNING.hunterSpeedPerWave };
-  return { ...base, r: 20, speed: 60 };
+  if (type === 'chaser') return { ...base, r: 30, speed: Math.min(WAVE_TUNING.chaserSpeed + wave * WAVE_TUNING.chaserSpeedPerWave, WAVE_TUNING.chaserSpeedCap) };
+  if (type === 'dasher') return { ...base, r: 30, speed: 60 };
+  if (type === 'splitter') return { ...base, r: 32, speed: WAVE_TUNING.splitterSpeed };
+  if (type === 'hunter') return { ...base, r: 28, speed: WAVE_TUNING.hunterSpeed + wave * WAVE_TUNING.hunterSpeedPerWave };
+  return { ...base, r: 30, speed: 60 };
 }
 
 export function spawnEnemy(state, type, x, y) {
   const enemy = makeEnemy(type, x, y, state.wave);
   state.enemies.push(enemy);
+  // Spawn warning ring: a pulsing 36px ring for 0.8s so no death feels unfair.
+  if (state.spawnWarnings) {
+    state.spawnWarnings.push({ x, y, lifeMs: 800, maxLifeMs: 800, color: '#ffe600' });
+  }
   return enemy;
 }
 
@@ -82,7 +86,7 @@ export function updateEnemies(state, dtMs) {
       enemy.vx *= Math.pow(0.12, dt);
       enemy.vy *= Math.pow(0.12, dt);
       const vLen = Math.hypot(enemy.vx, enemy.vy) || 1;
-      const cap = speed * 1.6;
+      const cap = speed * 1.35;
       if (vLen > cap) {
         enemy.vx = (enemy.vx / vLen) * cap;
         enemy.vy = (enemy.vy / vLen) * cap;

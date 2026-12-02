@@ -2,36 +2,36 @@
 export const ARENA_CONFIG = {
   width: 1152,
   height: 720,
-  hudHeight: 72,
-  arenaTop: 72,
+  hudHeight: 78,
+  arenaTop: 78,
   arenaLeft: 8,
   arenaRight: 1144,
   arenaBottom: 712,
-  coreRadius: 18,
-  anchorRadius: 15,
+  coreRadius: 28,
+  anchorRadius: 26,
   coreAccel: 2600,
-  coreMaxSpeed: 350,
+  coreMaxSpeed: 380,
   coreFriction: 4.4,
   snapCooldownMs: 450,
   snapFlashMs: 200,
   anchorGraceMs: 400,
-  hitstopMs: 120,
+  hitstopMs: 40,
   invulnMs: 2000,
   grazeGap: 26,
   grazeScore: 150,
   maxMult: 8,
   multDecayMs: 8000,
   spawnIntervalMs: 650,
-  snapCutWidth: 12,
+  snapCutWidth: 14,
   tetherSeverGap: 3,
   longSpanPx: 420,
 };
 
 export const PALETTE = {
-  bg: '#0b1020',
-  grid: '#131c33',
-  hudBg: '#070a12',
-  hudLine: '#2b3958',
+  bg: '#070b18',
+  grid: '#1d315c',
+  hudBg: '#050812',
+  hudLine: '#00f0ff',
   hudLabel: '#9bb0d4',
   hudValue: '#ffffff',
   core: '#ffffff',
@@ -41,10 +41,10 @@ export const PALETTE = {
   snapCore: '#ffffff',
   snapAura: '#ffe066',
   tether: '#19c8e8',
-  chaser: '#ff3355',
-  dasher: '#ff8c1a',
+  chaser: '#ff2e54',
+  dasher: '#ff8a00',
   dasherTelegraph: '#ffe600',
-  splitter: '#f038ff',
+  splitter: '#ff2ef5',
   hunter: '#ffe600',
   mini: '#ff5c7a',
   particle: '#ffffff',
@@ -54,9 +54,20 @@ export const PALETTE = {
   textDim: '#7e93bd',
 };
 
+export const BOSS_TUNING = {
+  radius: 64,
+  shieldInner: 88,
+  shieldOuter: 104,
+  shieldThick: 16,
+  gapDegrees: 55,
+  hp: 12,
+  hitDamage: 4,
+  score: 5000,
+};
+
 export const WAVE_TUNING = {
   baseChasers: 4,
-  chasersPerWave: 1,
+  chasersPerWave: 2,
   dasherFromWave: 3,
   dasherEveryWave: 2,
   splitterFromWave: 6,
@@ -76,7 +87,7 @@ export const WAVE_TUNING = {
   miniSpeed: 155,
 };
 
-// Deterministic RNG (mulberry32) so staged shots and replays are reproducible.
+// Deterministic RNG (mulberry32) so replays are reproducible.
 export function mulberry32(seed) {
   let a = seed >>> 0;
   return function nextRandom() {

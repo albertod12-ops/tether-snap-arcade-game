@@ -10,6 +10,7 @@ export function createGameState() {
   const state = {
     phase: PHASE_TITLE,
     paused: false,
+    muted: false,
     timeMs: 0,
     nowMs: 0,
     rng: mulberry32((Date.now() % 2147483647) | 1),
@@ -26,7 +27,13 @@ export function createGameState() {
     anchorMovedAtMs: -10000,
     enemies: [],
     minis: [],
+    boss: null,
     particles: [],
+    debris: [],
+    slashRibbons: [],
+    shockwaves: [],
+    spawnWarnings: [],
+    trail: [],
     popups: [],
     spawnQueue: [],
     spawnTimerMs: 0,
@@ -37,8 +44,8 @@ export function createGameState() {
     hitstopUntilMs: 0,
     death: null,
     shakeMs: 0,
-    stats: { cuts: 0, grazes: 0, bestCombo: 0, snaps: 0 },
-    attract: { t: 0 },
+    stats: { cuts: 0, grazes: 0, bestCombo: 0, bestMult: 1, snaps: 0 },
+    attract: { t: 0, snapTimerMs: 0 },
   };
   return state;
 }
@@ -81,7 +88,13 @@ export function resetRunInstant(state) {
   state.anchorMovedAtMs = -10000;
   state.enemies = [];
   state.minis = [];
+  state.boss = null;
   state.particles = [];
+  state.debris = [];
+  state.slashRibbons = [];
+  state.shockwaves = [];
+  state.spawnWarnings = [];
+  state.trail = [];
   state.popups = [];
   state.spawnQueue = [];
   state.spawnTimerMs = 0;
@@ -95,13 +108,13 @@ export function resetRunInstant(state) {
   state.hitstopUntilMs = 0;
   state.death = null;
   state.shakeMs = 0;
-  state.stats = { cuts: 0, grazes: 0, bestCombo: 0, snaps: 0 };
+  state.stats = { cuts: 0, grazes: 0, bestCombo: 0, bestMult: 1, snaps: 0 };
 }
 
 // Move the run into GAME_OVER and freeze the killing frame behind the panel.
-export function enterGameOver(state, cause, x, y) {
+export function enterGameOver(state, cause, x, y, killer) {
   state.phase = PHASE_GAME_OVER;
-  state.death = { cause, x, y };
+  state.death = { cause, x, y, killerX: killer ? killer.killerX : x, killerY: killer ? killer.killerY : y, killerType: killer ? killer.killerType : '' };
   if (state.score > state.hi) {
     state.hi = state.score;
     saveBestScore(state.score);

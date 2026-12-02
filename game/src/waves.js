@@ -1,6 +1,7 @@
 // TETHER SNAP waves: escalating 1-100 schedule, Surge Wave every 5th wave.
 import { WAVE_TUNING } from './config.js';
 import { edgeSpawnPoint, spawnEnemy } from './enemies.js';
+import { createBoss } from './boss.js';
 
 // What a wave holds: chasers always, dashers from wave 3, hunters on surges, splitters from 6.
 export function buildWaveSchedule(wave) {
@@ -30,6 +31,16 @@ export function spawnWaveFormation(state) {
   state.spawnTimerMs = 0;
   state.waveBannerText = schedule.surge ? `SURGE WAVE ${String(state.wave).padStart(2, '0')}` : `WAVE ${String(state.wave).padStart(2, '0')}`;
   state.waveBannerMs = 1600;
+  if (state.wave === 5 || state.wave === 10) {
+    // PRISM CORE boss wave: the boss plus a 10-14 escort ring.
+    state.boss = createBoss(state);
+    state.waveBannerText = `BOSS · PRISM CORE — WAVE ${String(state.wave).padStart(2, '0')}`;
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      const type = i % 4 === 0 ? 'dasher' : i % 3 === 0 ? 'splitter' : 'chaser';
+      spawnEnemy(state, type, 576 + Math.cos(a) * 380, 396 + Math.sin(a) * 230);
+    }
+  }
   if (schedule.surge) {
     // Ring formation: six chasers on a circle around the arena centre.
     for (let i = 0; i < 6; i++) {
@@ -54,5 +65,5 @@ export function advanceWaveSpawning(state, dtMs) {
 }
 
 export function waveIsClear(state) {
-  return state.spawnQueue.length === 0 && state.enemies.length === 0 && state.minis.length === 0;
+  return state.spawnQueue.length === 0 && state.enemies.length === 0 && state.minis.length === 0 && state.boss === null;
 }

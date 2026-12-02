@@ -1,6 +1,8 @@
 // TETHER SNAP tether: snap geometry, anchor relocation, sever detection.
 import { ARENA_CONFIG } from './config.js';
 import { awardMultiCutScore } from './scoring.js';
+import { spawnCutDebris, spawnSnapEffects } from './effects.js';
+import { killBoss, snapHitsBoss } from './boss.js';
 
 // Distance from a point to the segment AB (0 when the projection falls past an end).
 export function distPointToSegment(px, py, ax, ay, bx, by) {
@@ -57,7 +59,7 @@ export function executeTetherSnap(state) {
           y: enemy.y,
           vx: dir * 120,
           vy: -60,
-          r: 10,
+          r: 14,
           angle: 0,
           state: 'chase',
           stateT: 0,
@@ -65,8 +67,12 @@ export function executeTetherSnap(state) {
         });
       }
     }
-    spawnCutBurst(state, enemy);
+    spawnCutDebris(state, enemy);
   }
+  // The boss is cut by the same tether: through a shield gap it bleeds.
+  const bossHit = snapHitsBoss(state, ax, ay, bx, by);
+  if (bossHit === 'core' && state.boss !== null && state.boss.hp <= 0) killBoss(state);
+  spawnSnapEffects(state, ax, ay, bx, by, cut.length);
   const gained = awardMultiCutScore(state, cut.length, spanLong);
   state.snap.active = true;
   state.snap.untilMs = now + ARENA_CONFIG.snapFlashMs;
@@ -79,35 +85,13 @@ export function executeTetherSnap(state) {
   return { cuts: cut.length, gained, spanLong };
 }
 
-function spawnCutBurst(state, enemy) {
-  for (let i = 0; i < 10; i++) {
-    const a = state.rng() * Math.PI * 2;
-    const speed = 60 + state.rng() * 180;
-    state.particles.push({
-      x: enemy.x,
-      y: enemy.y,
-      vx: Math.cos(a) * speed,
-      vy: Math.sin(a) * speed,
-      lifeMs: 450 + state.rng() * 250,
-      maxLifeMs: 700,
-      size: 3 + state.rng() * 3,
-      color: enemyColor(enemy.type),
-      shape: 'shard',
-    });
-  }
-}
-
-function enemyColor(type) {
-  if (type === 'dasher') return '#ff8c1a';
-  if (type === 'splitter') return '#f038ff';
-  if (type === 'hunter') return '#ffe600';
-  return '#ff3355';
-}
-
 // An enemy crossing the stretched tether severs it: death, unless the snap just fired.
+// Only a stretched tether can be severed: a short line hugging the core is
+// safe by design, so the risk lives exactly where the reward does (SPAN x2).
 export function checkTetherSever(state) {
   if (state.nowMs < state.snap.untilMs) return null;
   if (state.nowMs - state.anchorMovedAtMs < ARENA_CONFIG.anchorGraceMs) return null;
+  if (tetherLength(state) < 240) return null;
   const ax = state.anchor.x;
   const ay = state.anchor.y;
   const bx = state.core.x;

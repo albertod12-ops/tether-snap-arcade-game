@@ -11,13 +11,15 @@ export function awardMultiCutScore(state, cutCount, spanLong) {
   state.stats.cuts += cutCount;
   if (cutCount > state.stats.bestCombo) state.stats.bestCombo = cutCount;
   if (cutCount >= 2 && state.mult < ARENA_CONFIG.maxMult) state.mult += 1;
+  if (state.mult > state.stats.bestMult) state.stats.bestMult = state.mult;
   state.popups.push({
     x: state.core.x,
     y: state.core.y - 44,
     text: `+${gained.toLocaleString('en-US')} x${state.mult}`,
     lifeMs: 1100,
+    maxLifeMs: 1100,
     color: '#ffe066',
-    size: 30,
+    size: 42,
   });
   if (spanLong) {
     state.popups.push({
@@ -25,8 +27,9 @@ export function awardMultiCutScore(state, cutCount, spanLong) {
       y: state.core.y - 78,
       text: 'SPAN x2',
       lifeMs: 1100,
+      maxLifeMs: 1100,
       color: '#00f0ff',
-      size: 24,
+      size: 26,
     });
   }
   return gained;
@@ -38,13 +41,15 @@ export function applyGrazeBonus(state, enemy) {
   state.lastScoreEventMs = state.nowMs;
   state.stats.grazes += 1;
   if (state.mult < ARENA_CONFIG.maxMult) state.mult += 1;
+  if (state.mult > state.stats.bestMult) state.stats.bestMult = state.mult;
   state.popups.push({
     x: enemy.x,
     y: enemy.y - enemy.r - 14,
     text: `GRAZE +${ARENA_CONFIG.grazeScore}`,
     lifeMs: 800,
+    maxLifeMs: 800,
     color: '#00f0ff',
-    size: 20,
+    size: 24,
   });
 }
 
